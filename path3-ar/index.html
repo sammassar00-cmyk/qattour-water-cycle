@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>المهندس قطّور: محطة التحلية الشمسية | مسار المهندس</title>
+<link rel="stylesheet" href="../assets/css/qattour.css">
+<script src="../assets/lib/aframe.min.js"></script>
+<script src="../assets/js/qattour-aframe.js"></script>
+<style>
+ body{margin:0;overflow:hidden}
+ #intro{position:fixed;inset:0;z-index:40;overflow:auto;background:linear-gradient(180deg,#FEF3C7,var(--snow) 300px)}
+ #hud{position:fixed;top:8px;right:8px;left:8px;z-index:30;display:none;flex-wrap:wrap;gap:6px;justify-content:space-between}
+ .pill{background:rgba(255,255,255,.95);border-radius:999px;padding:5px 12px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);font-size:1rem;border:0;font-family:inherit}
+ #ctrl{position:fixed;bottom:0;right:0;left:0;z-index:35;max-height:40vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 14px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.25);display:none}
+ .seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+ .seg button{flex:1;min-width:90px;min-height:44px;border-radius:12px;border:2px solid #CBD5E1;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+ .seg button.on{border-color:var(--p3);background:#FEF3C7}
+ .lbl{font-weight:700;color:var(--p3);margin-top:6px}
+ a-scene{position:fixed !important;inset:0}
+ #ctrl.min>*:not(#tog){display:none}
+ #tog{width:100%;border:0;background:#FEF3C7;border-radius:12px;font:inherit;font-weight:700;padding:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="intro"><div class="wrap">
+  <header class="top"><img src="../assets/img/qattour.svg" alt="قطّور"><h1>☀️ المهندس قطّور: محطة التحلية الشمسية<small>مسار المهندس (المسار الثالث – إثرائي): تحدٍّ هندسي بالواقع المعزّز (WebAR)</small></h1></header>
+  <div class="guide"><img src="../assets/img/qattour.svg" alt=""><p id="hi">يا مهندسنا الصغير! ماء البحر حول البحرين <b>مالح</b> ولا نستطيع شربه. لذلك تعتمد البحرين على <b>تحلية مياه البحر</b>. مهمتك أن تصمّم <b>مقطّرًا شمسيًّا</b>: جهازًا بسيطًا يستعمل حرارة الشمس ليحوّل الماء المالح إلى ماء عذب. جرّب تصاميم مختلفة، واكتشف أيّها يملأ كوب الماء العذب أسرع!</p></div>
+  <p><button class="btn say" data-say="#hi">🔊 استمع</button></p>
+  <div class="card p3">
+    <h2>📚 محتوى جديد ستتعلّمه</h2>
+    <table class="t"><tr><th>المفهوم</th><th>معناه</th></tr>
+      <tr><td>الماء المالح والماء العذب</td><td>ماء البحر فيه أملاح ولا يصلح للشرب، والماء العذب يصلح للشرب.</td></tr>
+      <tr><td>تحلية المياه</td><td>تحويل ماء البحر المالح إلى ماء عذب.</td></tr>
+      <tr><td>المقطّر الشمسي</td><td>حوض ماء مالح عليه غطاء شفاف: الشمس تبخّر الماء، والبخار يتكثّف على الغطاء ويسيل قطرات عذبة إلى كوب.</td></tr>
+      <tr><td>الألوان الداكنة والحرارة</td><td>الأسطح الداكنة تمتصّ حرارة الشمس أكثر من الأسطح الفاتحة.</td></tr>
+    </table>
+  </div>
+  <div class="card p3">
+    <h2>🎯 التحدّي</h2>
+    <ol class="steps"><li>وجّه الكاميرا نحو <b>علامة قطّور</b> (في كتابك أو <a href="../marker/">اطبعها</a>) ليظهر المقطّر الشمسي.</li><li>اختر: قوة الشمس، ونوع الغطاء، ولون الحوض، وهل ستبرّد الغطاء.</li><li>اضغط «جرّب التصميم» وراقب البخار والقطرات والكوب.</li><li>سجّل كل تجربة في الجدول، وابحث عن <b>أسرع تصميم</b>، ثم فسّر: لماذا الماء في الكوب عذب؟</li></ol>
+  </div>
+  <p class="row"><button class="btn amber" id="startAR">📷 ابدأ بالواقع المعزّز</button><button class="btn ghost" id="start3D">🖥️ لا توجد كاميرا؟ عرض ثلاثي الأبعاد</button></p>
+</div></div>
+
+<div id="hud"><span class="pill" id="status">🔍 وجّه الكاميرا نحو علامة قطّور</span><button class="pill" id="flip">🔄 العلامة على طاولة</button></div>
+<div id="ctrl">
+  <button id="tog">⬇️ إخفاء لوحة التصميم / ⬆️ إظهارها</button>
+  <div class="lbl">☀️ قوة الشمس</div><div class="seg" data-g="sun"><button data-v="0.5">ضعيفة (صباحًا)</button><button data-v="1" class="on">متوسطة</button><button data-v="1.6">قوية (ظهر الصيف)</button></div>
+  <div class="lbl">🪟 الغطاء</div><div class="seg" data-g="cover"><button data-v="1" class="on">زجاج شفاف</button><button data-v="0.1">غطاء معتم</button></div>
+  <div class="lbl">🎨 لون قاع الحوض</div><div class="seg" data-g="basin"><button data-v="1.4">أسود</button><button data-v="0.8" class="on">أبيض</button></div>
+  <div class="lbl">❄️ تبريد الغطاء</div><div class="seg" data-g="cool"><button data-v="1" class="on">بدون تبريد</button><button data-v="1.3">نرشّ عليه ماءً باردًا</button></div>
+  <p class="row"><button class="btn amber" id="run">▶️ جرّب التصميم</button><span id="out" style="font-weight:700"></span></p>
+  <table class="t" id="log"><thead><tr><th>#</th><th>التصميم</th><th>زمن ملء الكوب</th></tr></thead><tbody></tbody></table>
+  <div id="explain"></div>
+</div>
+
+<script src="../assets/js/qattour.js"></script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)}, mode="ar", st={sun:1,cover:1,basin:0.8,cool:1}, trials=0, best=999;
+var STILL=
+ '<a-entity id="world" scale="0.6 0.6 0.6">'+
+ '<a-sphere position="-0.8 1.25 -0.3" radius="0.14" color="#FDE047" material="shader:flat"></a-sphere>'+
+ '<a-entity position="-0.8 1.45 -0.3" face-camera ar-label="text:الشمس;width:0.3;px:300;size:64;border:#FDE047"></a-entity>'+
+ /* الحوض */
+ '<a-box id="basin" position="0 0.1 0" width="1.4" height="0.2" depth="0.8" color="#F8FAFC"></a-box>'+
+ '<a-box id="sea" position="0 0.17 0" width="1.3" height="0.06" depth="0.7" color="#0E7490" material="opacity:.85;transparent:true"></a-box>'+
+ '<a-box id="salt" position="0 0.205 0" width="1.25" height="0.01" depth="0.65" color="#fff" visible="false"></a-box>'+
+ '<a-entity position="-0.35 0.35 0.45" face-camera ar-label="text:ماء البحر المالح;width:0.55;px:420;size:56;border:#0E7490"></a-entity>'+
+ /* الغطاء المائل */
+ '<a-plane id="cover" position="0 0.52 0" rotation="-90 0 -22" width="1.5" height="0.82" color="#BAE6FD" material="opacity:.35;transparent:true;side:double"></a-plane>'+
+ '<a-entity position="0.1 0.95 0" face-camera ar-label="text:الغطاء;width:0.32;px:300;size:64;border:#0284C7"></a-entity>'+
+ /* المزراب والكوب */
+ '<a-box position="0.72 0.22 0" width="0.06" height="0.04" depth="0.8" color="#64748B"></a-box>'+
+ '<a-cylinder position="0.9 0.12 0.3" radius="0.1" height="0.24" color="#E0F2FE" material="opacity:.5;transparent:true"></a-cylinder>'+
+ '<a-cylinder id="cup" position="0.9 0.005 0.3" radius="0.09" height="0.01" color="#38BDF8"></a-cylinder>'+
+ '<a-entity position="0.95 0.42 0.35" face-camera ar-label="text:ماء عذب;width:0.36;px:320;size:60;border:#38BDF8"></a-entity>'+
+ /* بخار وقطرات */
+ '<a-entity id="vap" visible="false">'+[0,1,2,3].map(function(i){var x=-0.5+i*0.3;return '<a-sphere radius="0.03" color="#fff" material="opacity:.65;transparent:true" animation="property:position;from:'+x+' 0.2 0;to:'+x+' '+(0.75-i*0.09)+' 0;dur:'+(1500+i*200)+';loop:true;easing:linear"></a-sphere>';}).join("")+'</a-entity>'+
+ '<a-entity id="drips" visible="false">'+[0,1,2].map(function(i){return '<a-sphere radius="0.025" color="#0284C7" animation="property:position;from:-0.4 '+(0.68)+' '+(-0.2+i*0.2)+';to:0.7 0.27 '+(-0.2+i*0.2)+';dur:'+(1600+i*300)+';loop:true;easing:easeInQuad"></a-sphere>';}).join("")+'</a-entity>'+
+ '<a-entity id="q" position="-0.2 0.27 0.15" scale="0.8 0.8 0.8"><a-sphere radius="0.07" color="#0EA5E9"></a-sphere><a-cone position="0 0.09 0" radius-bottom="0.062" radius-top="0.001" height="0.11" color="#0EA5E9"></a-cone><a-sphere radius="0.012" color="#0C4A6E" position="-0.025 0.01 0.062"></a-sphere><a-sphere radius="0.012" color="#0C4A6E" position="0.025 0.01 0.062"></a-sphere></a-entity>'+
+ '</a-entity>';
+
+function build(){
+  var sc=document.createElement("a-scene");
+  sc.setAttribute("vr-mode-ui","enabled:false");
+  sc.setAttribute("renderer","logarithmicDepthBuffer:true;colorManagement:true;antialias:true");
+  var light='<a-entity light="type:ambient;intensity:0.75"></a-entity><a-entity light="type:directional;intensity:0.6" position="-1 3 2"></a-entity>';
+  if(mode==="ar"){
+    sc.setAttribute("embedded","");
+    sc.setAttribute("arjs","sourceType: webcam; debugUIEnabled: false; detectionMode: mono; patternRatio: 0.5; cameraParametersUrl: ../assets/lib/camera_para.dat");
+    sc.innerHTML=light+'<a-marker id="mk" type="pattern" url="../assets/lib/qattour.patt" emitevents="true" smooth="true" smoothCount="5"><a-entity id="orient" rotation="-90 0 0" position="0 0 0.5">'+STILL+'</a-entity></a-marker><a-entity camera></a-entity>';
+  } else {
+    sc.innerHTML=light+'<a-sky color="#FEF3C7"></a-sky><a-entity position="0 0.6 -2.2" rotation="20 -15 0" scale="1.6 1.6 1.6">'+STILL+'</a-entity><a-entity camera look-controls position="0 1.2 0"></a-entity>';
+  }
+  document.body.appendChild(sc);
+  sc.addEventListener("loaded",function(){
+    var mk=$("#mk");
+    if(mk){ mk.addEventListener("markerFound",function(){ $("#status").textContent="✅ ظهر المقطّر الشمسي"; }); mk.addEventListener("markerLost",function(){ $("#status").textContent="🔍 وجّه الكاميرا نحو علامة قطّور"; }); }
+    else { $("#status").textContent="🖥️ اسحب لتنظر حول المقطّر"; $("#flip").style.display="none"; }
+    paint();
+  });
+  $("#hud").style.display="flex"; $("#ctrl").style.display="block";
+}
+$("#startAR").onclick=function(){ mode="ar"; $("#intro").style.display="none";
+  /* نحمّل مكتبة AR.js عند استعمال الكاميرا فقط */
+  var js=document.createElement("script"); js.src="../assets/lib/aframe-ar.js"; js.onload=build; document.head.appendChild(js); };
+$("#start3D").onclick=function(){ mode="3d"; $("#intro").style.display="none"; build(); };
+$("#tog").onclick=function(){ $("#ctrl").classList.toggle("min"); };
+var flat=false;
+$("#flip").onclick=function(){ var o=$("#orient"); if(!o) return; flat=!flat; o.setAttribute("rotation",flat?"0 0 0":"-90 0 0"); o.setAttribute("position",flat?"0 0 0":"0 0 0.5"); this.textContent=flat?"🔄 العلامة على شاشة":"🔄 العلامة على طاولة"; };
+
+document.querySelectorAll(".seg").forEach(function(g){ g.querySelectorAll("button").forEach(function(b){ b.onclick=function(){
+  g.querySelectorAll("button").forEach(function(x){x.classList.remove("on")}); b.classList.add("on"); st[g.dataset.g]=+b.dataset.v; paint(); };});});
+function paint(){
+  var b=$("#basin"), c=$("#cover"); if(!b) return;
+  b.setAttribute("color",st.basin>1?"#1E293B":"#F8FAFC");
+  c.setAttribute("material","opacity:"+(st.cover<1?0.95:0.35)+";transparent:true;side:double;color:"+(st.cover<1?"#475569":(st.cool>1?"#7DD3FC":"#BAE6FD")));
+}
+function label(){ return ["ضعيفة","متوسطة","قوية"][[0.5,1,1.6].indexOf(st.sun)]+" ☀️ | "+(st.cover<1?"معتم":"شفاف")+" | "+(st.basin>1?"أسود":"أبيض")+" | "+(st.cool>1?"مبرَّد ❄️":"غير مبرَّد"); }
+var running=false;
+$("#run").onclick=function(){
+  if(running) return; running=true;
+  var rate=st.sun*st.cover*st.basin*st.cool, minutes=Math.round(60/rate);
+  $("#vap").setAttribute("visible",rate>0.3); $("#drips").setAttribute("visible",rate>0.3); $("#salt").setAttribute("visible",false);
+  var cup=$("#cup"), t0=performance.now(), dur=Math.min(9000,2500*1.5/Math.max(rate,0.15));
+  $("#out").textContent="⏳ قطّور يعمل...";
+  (function step(){
+    var k=Math.min(1,(performance.now()-t0)/dur), h=0.01+0.2*k*(rate>0.3?1:0.1);
+    cup.setAttribute("height",h); cup.setAttribute("position","0.9 "+(h/2)+" 0.3");
+    if(k<1) requestAnimationFrame(step); else done();
+  })();
+  function done(){
+    running=false; trials++; $("#salt").setAttribute("visible",rate>0.3);
+    var txt=rate>0.3?("امتلأ الكوب في نحو "+minutes+" دقيقة"):"لم يمتلئ الكوب تقريبًا: الغطاء المعتم حجب الشمس!";
+    $("#out").textContent=txt;
+    $("#log tbody").insertAdjacentHTML("beforeend","<tr><td>"+trials+"</td><td>"+label()+"</td><td>"+(rate>0.3?minutes+" دقيقة":"لم يمتلئ")+"</td></tr>");
+    if(rate>0.3) best=Math.min(best,minutes);
+    if(rate>=2.9) win(); else if(trials>=3) $("#explain").innerHTML='<div class="fb show hint">💡 تلميح المهندس: فكّر في ثلاثة أشياء: متى تكون الشمس أقوى؟ أيّ لون يمتصّ حرارة أكثر؟ وماذا يحتاج البخار ليتكثّف بسرعة على الغطاء؟</div>';
+  }
+};
+function win(){
+  $("#explain").innerHTML='<div class="fb show ok">🏆 <b>صمّمت أسرع مقطّر شمسي!</b> شمس قوية + غطاء شفاف + حوض أسود يمتصّ الحرارة + غطاء مبرَّد يُسرع التكثّف.</div>'+
+   '<details open style="border:2px solid var(--p3);border-radius:14px;padding:8px 12px"><summary style="font-weight:700;color:var(--p3)">🧂 لماذا الماء في الكوب عذب، مع أن ماء الحوض مالح؟</summary><p>عندما يتبخّر الماء يصعد <b>الماء وحده</b> بخارًا، ويبقى <b>الملح</b> في الحوض (لاحظ الطبقة البيضاء). ثم يتكثّف البخار على الغطاء ويسيل قطرات عذبة إلى الكوب. المقطّر الشمسي يقلّد الطبيعة: تبخّر ثم تكثّف ثم سيلان!</p></details>'+
+   '<p class="row"><a class="btn amber" href="../path3-quiz/">✍️ تقييم المسار</a><a class="btn gold" href="../goal-ar/">🌍 نشاط الهدف</a></p>';
+  Q.award({id:"p3",name:"شارة المهندس المبتكر",icon:"⚙️",color:"#B45309",text:"صمّمت مقطّرًا شمسيًّا يحوّل ماء البحر إلى ماء عذب!",actions:'<a class="btn amber" href="../path3-quiz/">تقييم المسار ✍️</a>'});
+}
+})();
+</script>
+</body>
+</html>

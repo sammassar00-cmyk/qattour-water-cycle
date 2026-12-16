@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدّي قطّور الكبير | تقييم الهدف التعليمي</title>
+<link rel="stylesheet" href="../assets/css/qattour.css">
+<style>
+ .board{width:100%;border-collapse:separate;border-spacing:0 10px}
+ .board td{background:#fff;border:2px solid #E2E8F0;padding:10px;vertical-align:middle}
+ .board td:first-child{border-radius:0 14px 14px 0;font-weight:900;color:var(--ink);width:24%;text-align:center;font-size:1.15rem}
+ .board td:last-child{border-radius:14px 0 0 14px}
+ .board th{color:var(--amber);font-size:1rem}
+ select{width:100%;font:inherit;font-size:1rem;padding:8px;border-radius:10px;border:2px solid #CBD5E1;background:#fff;min-height:48px}
+ select.right{border-color:var(--ok);background:var(--okbg)}
+ select.wrong{border-color:var(--bad);background:var(--badbg)}
+ @media (max-width:600px){ .board, .board tbody, .board tr, .board td{display:block;width:100% !important} .board thead{display:none} .board td{border-radius:14px !important;margin-bottom:4px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="../assets/img/qattour.svg" alt="قطّور"><h1>🏆 تحدّي قطّور الكبير<small>تقييم الهدف التعليمي: التمييز بين مراحل دورة الماء الأربع</small></h1></header>
+  <div class="guide"><img src="../assets/img/qattour.svg" alt=""><p id="hi">بعد أن رافقتني في رحلتي، أريد أن أعرف: هل تستطيع أن <b>تميّز</b> بين مراحل رحلتي الأربع؟ لكل مرحلة اختر <b>سببها</b>، و<b>ماذا حدث لحالة الماء</b> فيها. لتنجح في التحدّي يجب أن تكون <b>المراحل الأربع كلّها صحيحة</b>.</p></div>
+  <p><button class="btn say" data-say="#hi">🔊 استمع</button></p>
+  <section class="card goal">
+    <span class="tag goal">سؤال واحد • المحكّ: 4 من 4 مراحل صحيحة (السبب + التغيّر في الحالة)</span>
+    <p style="font-weight:700;font-size:1.15rem" id="stem">ميّز بين مراحل دورة الماء: اختر لكل مرحلة سبب حدوثها والتغيّر في حالة الماء فيها.</p>
+    <table class="board"><thead><tr><th>المرحلة</th><th>❓ سبب حدوثها</th><th>🔄 ماذا يحدث لحالة الماء؟</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="row"><button class="btn gold" id="check">تحقّق من إجابتي ✔</button><span class="muted" id="tries"></span></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+  </section>
+  <section class="card" id="support" hidden>
+    <h2>🧭 خطة الدعم</h2>
+    <p>لا بأس، العلماء يحاولون أكثر من مرة! ارجع إلى المحطة التي أخطأت فيها في نشاط الواقع المعزّز، وشاهد قطّور مرة أخرى، ثم عد إلى التحدّي.</p>
+    <p class="row"><a class="btn gold" href="../goal-ar/">🌍 العودة إلى رحلة قطّور (WebAR)</a></p>
+  </section>
+  <p class="foot">مشروع «رحلة قطّور» – TCIT419</p>
+</div>
+<script src="../assets/js/qattour.js"></script>
+<script>
+(function(){
+  var stages=[
+    {n:"☀️ التبخّر",c:0,s:0,hint:"تذكّر المحطة ١: ماذا فعلت الشمس بقطّور في البحر؟ وهل بقي قطرة أم صار بخارًا؟"},
+    {n:"☁️ التكثّف",c:1,s:1,hint:"تذكّر المحطة ٢: ماذا حدث لبخار قطّور عندما وصل إلى الهواء البارد في الأعلى؟"},
+    {n:"🌧️ الهطول",c:2,s:2,hint:"تذكّر المحطة ٣: لماذا سقط قطّور من الغيمة؟ ومن أين إلى أين سقط؟"},
+    {n:"⛰️ السيلان",c:3,s:3,hint:"تذكّر المحطة ٤: ما الذي جعل قطّور يجري على الأرض؟ وهل تغيّرت حالته؟"}
+  ];
+  var causes=["حرارة الشمس تسخّن ماء البحار والأنهار","برودة الهواء في الأعلى تبرّد بخار الماء","تجمّع القطرات في الغيمة حتى تثقل","انحدار سطح الأرض من المرتفع إلى المنخفض"];
+  var states=["يتحوّل من سائل إلى غاز (بخار)","يتحوّل من غاز (بخار) إلى سائل (قطرات صغيرة)","يسقط من الغيوم سائلًا (مطرًا) أو صلبًا (بَرَدًا)","يبقى سائلًا ويجري على سطح الأرض"];
+  /* ترتيب عرض البدائل يختلف عن ترتيب المراحل حتى لا تُخمَّن الإجابة */
+  var cOrder=[2,0,3,1], sOrder=[3,1,0,2];
+  function sel(id,list,order){ var h='<select id="'+id+'"><option value="">— اختر —</option>'; order.forEach(function(i){ h+='<option value="'+i+'">'+list[i]+'</option>'; }); return h+'</select>'; }
+  var h=""; stages.forEach(function(s,k){ h+='<tr><td>'+s.n+'</td><td>'+sel("c"+k,causes,cOrder)+'</td><td>'+sel("s"+k,states,sOrder)+'</td></tr>'; });
+  document.getElementById("rows").innerHTML=h;
+  var tries=0, fb=document.getElementById("fb");
+  document.getElementById("check").onclick=function(){
+    var empty=false, wrong=[], correct=0;
+    stages.forEach(function(s,k){
+      var c=document.getElementById("c"+k), t=document.getElementById("s"+k);
+      [c,t].forEach(function(x){ x.classList.remove("right","wrong"); if(x.value==="") empty=true; });
+    });
+    if(empty){ fb.className="fb show hint"; fb.innerHTML="📝 اختر السبب والتغيّر لكل المراحل الأربع أولًا."; return; }
+    tries++;
+    stages.forEach(function(s,k){
+      var c=document.getElementById("c"+k), t=document.getElementById("s"+k);
+      var okC=+c.value===s.c, okS=+t.value===s.s;
+      c.classList.add(okC?"right":"wrong"); t.classList.add(okS?"right":"wrong");
+      if(okC&&okS) correct++; else wrong.push(s.n+": "+(okC?"":"السبب غير صحيح. ")+(okS?"":"التغيّر في حالة الماء غير صحيح. ")+"💡 "+s.hint);
+    });
+    document.getElementById("tries").textContent="المحاولة: "+tries;
+    if(correct===4){
+      fb.className="fb show ok";
+      fb.innerHTML="🎉 <b>ميّزت المراحل الأربع كلّها تمييزًا صحيحًا، فقد حقّقت الهدف!</b><br>لاحظ الفرق: <b>التبخّر</b> (حرارة: سائل ← غاز) عكس <b>التكثّف</b> (برودة: غاز ← سائل). و<b>الهطول</b> سقوط من الغيوم لأن القطرات ثقلت، أمّا <b>السيلان</b> فجريان على الأرض بسبب الانحدار.";
+      document.getElementById("support").hidden=true;
+      Q.award({id:"goal",name:"شارة سفير دورة الماء",icon:"🏆",color:"#F59E0B",text:"ميّزت بين مراحل دورة الماء الأربع بنجاح. أنت سفير دورة الماء في البحرين!"});
+    } else {
+      fb.className="fb show no";
+      fb.innerHTML="🔁 <b>ميّزت "+correct+" من 4 مراحل تمييزًا صحيحًا.</b> صحّح الخانات الحمراء:<ul style='margin:4px 0'><li>"+wrong.join("</li><li>")+"</li></ul>";
+      if(tries>=2) document.getElementById("support").hidden=false;
+    }
+  };
+})();
+</script>
+</body>
+</html>

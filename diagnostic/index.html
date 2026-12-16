@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الاختبار التشخيصي | رحلة قطّور</title>
+<link rel="stylesheet" href="../assets/css/qattour.css">
+<style>
+ .qicon{font-size:3rem;text-align:center;margin:4px 0}
+ .meter{display:flex;gap:8px;align-items:center;margin:4px 0}
+ .meter span{flex:1}
+ .meter .progress{flex:2}
+ .score{font-size:3rem;font-weight:900;color:var(--ink);text-align:center;line-height:1.2}
+ .route{border-radius:var(--r);padding:16px;color:#fff;text-align:center}
+ .route h3{margin:0 0 4px;font-size:1.5rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="../assets/img/qattour.svg" alt="قطّور">
+    <h1>هل أنت مستعد لرحلة قطّور؟<small>الاختبار التشخيصي: 20 سؤالًا، والدرجة الكلية 100</small></h1>
+  </header>
+
+  <section class="card" id="intro">
+    <div class="guide"><img src="../assets/img/qattour.svg" alt=""><p id="introTxt">مرحبًا! أنا قطّور، قطرة ماء من خليج البحرين 💧. قبل أن نبدأ رحلتنا، أريد أن أعرف ما تعرفه. أجب عن الأسئلة بهدوء، واختر إجابة واحدة في كل سؤال. لا تقلق، هذا الاختبار ليس للعلامة، بل ليختار لك أنسب طريق في الرحلة.</p></div>
+    <ol class="steps">
+      <li>اقرأ السؤال، أو اضغط 🔊 لتسمعه.</li>
+      <li>اضغط على إجابة واحدة، ثم اضغط «التالي».</li>
+      <li>في النهاية ستظهر درجتك من 100 واسم مسارك.</li>
+    </ol>
+    <div class="row">
+      <label for="name">اسمك الأول:</label>
+      <input id="name" style="font:inherit;padding:8px 12px;border-radius:12px;border:2px solid #CBD5E1;min-width:180px" autocomplete="off">
+    </div>
+    <p class="row"><button class="btn" id="start">ابدأ الاختبار ▶</button><button class="btn say" data-say="#introTxt">🔊 استمع</button></p>
+  </section>
+
+  <section class="card" id="quiz" hidden>
+    <div class="meter"><span id="count">السؤال 1 من 20</span><div class="progress"><i id="bar"></i></div></div>
+    <div class="qicon" id="qicon" aria-hidden="true"></div>
+    <p id="qtext" style="font-weight:700;font-size:1.25rem;margin:.3em 0"></p>
+    <button class="btn say" id="listen">🔊 استمع إلى السؤال</button>
+    <div class="opts" id="opts" role="radiogroup"></div>
+    <div class="row"><button class="btn" id="next" disabled>التالي ◀</button></div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <p style="text-align:center;margin:0" id="who"></p>
+      <div class="score"><span id="score">0</span> / 100</div>
+      <div id="route"></div>
+    </div>
+    <div class="card">
+      <h2>تقرير قطّور عن معارفك</h2>
+      <p class="muted">النجوم تبيّن مدى إتقانك لكل مهارة. أكمل مسارك لتملأ النجوم الناقصة.</p>
+      <table class="t" id="report"><thead><tr><th>المهارة</th><th>إجاباتك الصحيحة</th><th>الإتقان</th></tr></thead><tbody></tbody></table>
+      <p class="muted">التقِط صورة لهذه الصفحة وأرسلها لمعلمك إن طلب ذلك.</p>
+    </div>
+  </section>
+  <p class="foot">مشروع «رحلة قطّور» – مقرر TCIT419 – كلية محمد جابر الأنصاري للمعلمين</p>
+</div>
+<script src="../assets/js/qattour.js"></script>
+<script src="questions.js"></script>
+<script>
+(function(){
+  var D = window.QDATA, Qs = D.questions, i = 0, ans = [], L = ["أ","ب","ج","د"];
+  var $ = function(s){return document.querySelector(s)};
+  $("#start").onclick = function(){ $("#intro").hidden = true; $("#quiz").hidden = false; show(); };
+  function show(){
+    var q = Qs[i];
+    $("#count").textContent = "السؤال " + (i+1) + " من 20";
+    $("#bar").style.width = (i/20*100) + "%";
+    $("#qicon").textContent = q.icon;
+    $("#qtext").textContent = q.q;
+    $("#next").disabled = ans[i] === undefined;
+    $("#next").textContent = i === 19 ? "أنهيت، أرني النتيجة ✔" : "التالي ◀";
+    var h = "";
+    q.o.forEach(function(o,k){ h += '<button class="opt'+(ans[i]===k?' sel':'')+'" role="radio" data-k="'+k+'"><b>'+L[k]+'</b><span>'+o+'</span></button>'; });
+    $("#opts").innerHTML = h;
+    $("#opts").querySelectorAll(".opt").forEach(function(b){
+      b.onclick = function(){ ans[i] = +b.dataset.k; $("#opts").querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")}); b.classList.add("sel"); $("#next").disabled = false; };
+    });
+  }
+  $("#listen").onclick = function(){ var q = Qs[i]; Q.say(q.q + ". " + q.o.map(function(o,k){return L[k]+": "+o}).join("، ")); };
+  $("#next").onclick = function(){ if (i < 19) { i++; show(); } else finish(); };
+  function finish(){
+    var score = 0; Qs.forEach(function(q,k){ if (ans[k] === q.a) score += D.points_each; });
+    $("#quiz").hidden = true; $("#result").hidden = false; $("#bar").style.width = "100%";
+    var nm = ($("#name").value || "").trim();
+    $("#who").textContent = nm ? ("أحسنت يا " + nm + " على إكمال الاختبار! درجتك:") : "أحسنت على إكمال الاختبار! درجتك:";
+    $("#score").textContent = score;
+    var r;
+    if (score < 25) r = {c:"var(--p1)", n:"🌱 مسار الينبوع (المسار الأول)", t:"سنبدأ معًا من الأساس: حالات الماء، وما تفعله الحرارة والبرودة به، في «مختبر قطّور السحري».", u:"../path1-lab/"};
+    else if (score <= 75) r = {c:"var(--p2)", n:"☁️ مسار الغيمة (المسار الثاني)", t:"ستنطلق في «جولة قطّور الافتراضية» من خليج البحرين لتجمع أدلة عن الشمس ومصادر الماء وحركته.", u:"../path2-vr/"};
+    else r = {c:"var(--p3)", n:"☀️ مسار المهندس (المسار الثالث)", t:"أنت جاهز لتحدٍّ إثرائي: صمّم «محطة تحلية شمسية» بالواقع المعزّز تحوّل ماء البحر المالح إلى ماء عذب!", u:"../path3-ar/"};
+    $("#route").innerHTML = '<div class="route" style="background:'+r.c+'"><h3>'+r.n+'</h3><p style="margin:0">'+r.t+'</p></div>' +
+      '<p><b>ماذا أفعل الآن؟</b> ارجع إلى كتابك الإلكتروني، صفحة «اختر مسارك»، واضغط زر <b>'+r.n.replace(/ \(.*\)/,"")+'</b>.</p>' +
+      '<p class="row"><a class="btn sky" href="'+r.u+'">أو ابدأ نشاط مسارك مباشرة ◀</a><button class="btn say" data-say="#route">🔊 استمع</button></p>';
+    var tb = "";
+    D.skills.forEach(function(sk){ sk.subs.forEach(function(s){
+      var qs = Qs.map(function(q,k){return [q,k]}).filter(function(x){return x[0].sub===s.id});
+      var c = qs.filter(function(x){return ans[x[1]]===x[0].a}).length;
+      var st = ""; for (var j=0;j<qs.length;j++) st += j<c ? "⭐" : "☆";
+      tb += "<tr><td>"+s.name+"</td><td>"+c+" من "+qs.length+"</td><td class='stars' style='font-size:1.2rem'>"+st+"</td></tr>";
+    });});
+    $("#report tbody").innerHTML = tb;
+    try { localStorage.setItem("qattour_diag", JSON.stringify({score:score, at:new Date().toISOString()})); } catch(e){}
+    Q.say("درجتك " + score + " من مئة. " + r.n);
+    window.scrollTo(0,0);
+  }
+})();
+</script>
+</body>
+</html>

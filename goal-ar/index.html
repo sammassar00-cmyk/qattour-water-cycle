@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>رحلة قطّور في دورة الماء | الواقع المعزّز WebAR</title>
+<link rel="stylesheet" href="../assets/css/qattour.css">
+<script src="../assets/lib/aframe.min.js"></script>
+<script src="../assets/js/qattour-aframe.js"></script>
+<style>
+ body{margin:0;overflow:hidden}
+ #intro{position:fixed;inset:0;z-index:40;overflow:auto;background:linear-gradient(180deg,#FEF3C7,var(--snow) 300px)}
+ #hud{position:fixed;top:8px;right:8px;left:8px;z-index:30;display:none;flex-wrap:wrap;gap:6px;justify-content:space-between}
+ .pill{background:rgba(255,255,255,.95);border-radius:999px;padding:5px 12px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);font-size:1rem}
+ #stations{position:fixed;bottom:8px;right:8px;left:8px;z-index:30;display:none;gap:6px;justify-content:center;flex-wrap:wrap}
+ #stations button{min-height:46px;font-size:1rem;padding:4px 12px}
+ #panel{position:fixed;bottom:0;right:0;left:0;z-index:35;max-height:48vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:12px 16px 16px;box-shadow:0 -6px 20px rgba(0,0,0,.25);display:none}
+ #panel.show{display:block}
+ .poe{display:flex;gap:6px;margin:4px 0 8px}
+ .poe span{flex:1;text-align:center;border-radius:10px;padding:2px;background:#E2E8F0;font-weight:700;font-size:.95rem}
+ .poe span.on{background:var(--gold);color:#3b2300}
+ .poe span.done{background:var(--okbg);color:var(--ok)}
+ .xcard{border:2px solid var(--gold);border-radius:14px;padding:8px 12px;background:#FFFBEB}
+ .xcard p{margin:2px 0}
+ details{border:2px solid var(--sky);border-radius:14px;padding:8px 12px;margin:8px 0;background:#fff}
+ summary{font-weight:700;cursor:pointer;color:var(--deep)}
+ a-scene{position:fixed !important;inset:0}
+</style>
+</head>
+<body>
+<div id="intro"><div class="wrap">
+  <header class="top"><img src="../assets/img/qattour.svg" alt="قطّور"><h1>🌍 رحلة قطّور في دورة الماء<small>نشاط الهدف التعليمي: الواقع المعزّز عبر الويب (WebAR)</small></h1></header>
+  <div class="guide"><img src="../assets/img/qattour.svg" alt=""><p id="hi">أنا قطّور! سأظهر لك فوق <b>علامتي السحرية</b> مع البحر والشمس والغيمة والجبل. في رحلتي <b>أربع محطات</b>: التبخّر، والتكثّف، والهطول، والسيلان. في كل محطة: <b>توقّع</b> ماذا سيحدث لي، ثم <b>لاحظ</b> ما يحدث فعلًا، ثم <b>فسّر</b>: ما السبب؟ وكيف تغيّرت حالتي؟</p></div>
+  <p><button class="btn say" data-say="#hi">🔊 استمع</button></p>
+  <div class="card goal">
+    <h2>🧰 ماذا أحتاج؟</h2>
+    <ol class="steps">
+      <li>هاتف أو جهاز لوحي فيه كاميرا ومتصل بالإنترنت.</li>
+      <li><b>علامة قطّور</b> (المربّع الأسود الذي فيه قطرة): تجدها في صفحة نشاط الهدف في كتابك الإلكتروني، أو اطبعها من <a href="../marker/">صفحة العلامة</a>.</li>
+      <li>إضاءة جيدة، وابعد الكاميرا عن العلامة مسافة 30 إلى 50 سم تقريبًا.</li>
+    </ol>
+  </div>
+  <div class="card goal">
+    <h2>🗺️ دليل المستكشف المصوّر</h2>
+    <div class="keycard">
+      <div><span>📷</span>اضغط «سماح» عندما يطلب المتصفح الكاميرا</div>
+      <div><span>🎯</span>وجّه الكاميرا نحو علامة قطّور</div>
+      <div><span>🟡</span>اضغط الدائرة الذهبية أو زر المحطة في الأسفل</div>
+      <div><span>🔮</span>توقّع ← ▶️ لاحظ ← 💡 فسّر</div>
+    </div>
+  </div>
+  <p class="row"><button class="btn gold" id="startAR">📷 ابدأ بالواقع المعزّز</button><button class="btn ghost" id="start3D">🖥️ لا توجد كاميرا؟ اعرض النموذج ثلاثي الأبعاد</button></p>
+  <p class="muted">ملاحظة للمعلم: تحتاج الكاميرا إلى فتح الصفحة عبر رابط آمن (https). وضع العرض ثلاثي الأبعاد بديلٌ عند تعذّر الكاميرا فقط.</p>
+</div></div>
+
+<div id="hud"><span class="pill" id="status">🔍 وجّه الكاميرا نحو علامة قطّور</span><span class="pill" id="prog">المحطات: 0 / 4</span><button class="pill" id="flip" style="border:0;font:inherit;font-weight:700">🔄 العلامة على طاولة</button></div>
+<div id="stations">
+  <button class="btn gold" data-s="0">١ التبخّر</button><button class="btn gold" data-s="1">٢ التكثّف</button><button class="btn gold" data-s="2">٣ الهطول</button><button class="btn gold" data-s="3">٤ السيلان</button>
+</div>
+<div id="panel" aria-live="polite"></div>
+
+<script src="../assets/js/qattour.js"></script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+/* ---------- بيانات المحطات (منسجمة مع الهدف: السبب + التغيّر في حالة الماء) ---------- */
+var S=[
+ {n:"التبخّر",icon:"☀️",p:"قطّور في ماء البحر، والشمس الحارة تسخّنه. ماذا تتوقّع أن يحدث له؟",
+  o:["يتحوّل إلى بخار ويصعد إلى الأعلى","يتجمّد ويصبح ثلجًا","يبقى في البحر كما هو"],
+  look:"لاحظ: إلى أين ذهب قطّور؟ وهل بقي قطرة زرقاء أم صار بخارًا أبيض؟",
+  cause:"حرارة الشمس تسخّن ماء البحار والأنهار.",change:"من <b>سائل</b> ← إلى <b>غاز</b> (بخار ماء لا نراه).",where:"من سطح الماء صعودًا إلى الهواء."},
+ {n:"التكثّف",icon:"☁️",p:"صعد بخار قطّور عاليًا حيث الهواء بارد. ماذا تتوقّع أن يحدث له؟",
+  o:["يبرد ويتحوّل إلى قطرات صغيرة تكوّن الغيمة","يسخن أكثر ويختفي","يتحوّل إلى ثلج على الأرض"],
+  look:"لاحظ: ماذا حدث للبخار الأبيض عندما وصل إلى الأعلى؟ وماذا حدث للغيمة؟",
+  cause:"برودة الهواء في الأعلى تبرّد بخار الماء.",change:"من <b>غاز</b> (بخار) ← إلى <b>سائل</b> (قطرات صغيرة جدًّا تتجمّع فتكوّن الغيوم).",where:"في الهواء العالي، حيث تتكوّن الغيوم."},
+ {n:"الهطول",icon:"🌧️",p:"تجمّعت قطرات كثيرة في الغيمة وكبرت. ماذا تتوقّع أن يحدث لها؟",
+  o:["تصعد إلى الشمس","تثقل فتسقط من الغيمة إلى الأرض","تتحوّل إلى بخار من جديد"],
+  look:"لاحظ: لماذا سقط قطّور من الغيمة الآن؟ وبأيّ شكل سقط؟",
+  cause:"تتجمّع القطرات في الغيمة وتكبر حتى تثقل، فتسقط إلى الأرض.",change:"يسقط الماء <b>سائلًا</b> (مطرًا)، أو <b>صلبًا</b> (بَرَدًا أو ثلجًا) إذا كان الجوّ شديد البرودة.",where:"من الغيوم إلى سطح الأرض."},
+ {n:"السيلان",icon:"⛰️",p:"سقط قطّور على الجبل. ماذا تتوقّع أن يحدث له؟",
+  o:["يصعد إلى قمة الجبل","يتحوّل إلى بخار فورًا","يجري على سطح الأرض نحو الأماكن المنخفضة والبحر"],
+  look:"لاحظ: في أيّ اتجاه جرى قطّور؟ وهل تغيّرت حالته أم بقي ماءً؟",
+  cause:"انحدار سطح الأرض: الماء يجري من المكان المرتفع إلى المكان المنخفض.",change:"<b>لا تتغيّر حالته</b>: يبقى <b>سائلًا</b> يجري في الأنهار والأودية حتى يعود إلى البحر، ويتسرّب بعضه في التربة.",where:"على سطح الأرض، من المرتفعات إلى البحار."}
+];
+var done=[false,false,false,false], pred=[], mode="ar";
+
+/* ---------- بناء المشهد (الديوراما فوق العلامة) ---------- */
+function hot(id,k,x,y,z,label){
+  return '<a-entity id="'+id+'" class="hot" data-k="'+k+'" position="'+x+' '+y+' '+z+'" geometry="primitive:sphere;radius:0.075" material="color:#F59E0B;emissive:#F59E0B;emissiveIntensity:.7" animation="property:scale;to:1.35 1.35 1.35;dir:alternate;loop:true;dur:650">'+
+         '<a-entity position="0 0.2 0" face-camera ar-label="text:'+label+';width:0.5;px:380;size:64;border:#F59E0B"></a-entity></a-entity>';
+}
+var DIORAMA=
+ '<a-entity id="world" scale="0.62 0.62 0.62">'+
+ /* البحر واليابسة */
+ '<a-box position="-0.6 0.05 0" width="1.2" height="0.1" depth="1.4" color="#0284C7" material="opacity:.95;transparent:true"></a-box>'+
+ '<a-box position="0.6 0.06 0" width="1.2" height="0.12" depth="1.4" color="#D6B37A"></a-box>'+
+ '<a-cone position="0.85 0.42 -0.3" radius-bottom="0.38" radius-top="0.05" height="0.62" color="#8B6B3E"></a-cone>'+
+ '<a-cone position="0.85 0.68 -0.3" radius-bottom="0.13" radius-top="0.04" height="0.12" color="#F8FAFC"></a-cone>'+
+ /* مجرى النهر */
+ '<a-box position="0.33 0.125 0.12" rotation="0 -12 0" width="0.85" height="0.015" depth="0.09" color="#38BDF8"></a-box>'+
+ '<a-sphere id="flow1" radius="0.025" color="#E0F2FE" position="0.75 0.14 0.03" animation="property:position;from:0.75 0.14 0.03;to:-0.1 0.14 0.21;dur:2200;loop:true;easing:linear"></a-sphere>'+
+ '<a-sphere id="flow2" radius="0.025" color="#E0F2FE" position="0.75 0.14 0.03" animation="property:position;from:0.75 0.14 0.03;to:-0.1 0.14 0.21;dur:2200;delay:1100;loop:true;easing:linear"></a-sphere>'+
+ /* الشمس */
+ '<a-sphere position="-0.95 1.25 -0.5" radius="0.14" color="#FDE047" material="shader:flat"></a-sphere>'+
+ '<a-entity position="-0.95 1.25 -0.5" face-camera ar-label="text:الشمس;width:0.32;size:40;border:#FDE047"></a-entity>'+
+ /* الغيمة */
+ '<a-entity id="cloud" position="0.25 1.05 -0.2">'+
+   '<a-sphere radius="0.16" color="#F8FAFC"></a-sphere><a-sphere radius="0.13" position="0.16 -0.03 0" color="#F1F5F9"></a-sphere><a-sphere radius="0.12" position="-0.16 -0.03 0" color="#F1F5F9"></a-sphere><a-sphere radius="0.1" position="0.05 0.1 0.04" color="#fff"></a-sphere>'+
+ '</a-entity>'+
+ /* جسيمات البخار والمطر (تظهر عند تشغيل المحطة) */
+ '<a-entity id="vap" visible="false">'+[0,1,2,3,4].map(function(i){var x=-0.95+i*0.2;return '<a-sphere radius="0.035" color="#fff" material="opacity:.6;transparent:true" position="'+x+' 0.12 0.2" animation="property:position;from:'+x+' 0.12 0.2;to:'+(x*0.3+0.1)+' 0.95 -0.15;dur:'+(1800+i*250)+';loop:true;easing:linear"></a-sphere>';}).join("")+'</a-entity>'+
+ '<a-entity id="rain" visible="false">'+[0,1,2,3,4,5].map(function(i){var x=0.05+i*0.09;return '<a-cylinder radius="0.008" height="0.06" color="#0369A1" position="'+x+' 0.95 -0.2" animation="property:position;from:'+x+' 0.95 -0.2;to:'+x+' 0.2 -0.2;dur:'+(700+i*90)+';loop:true;easing:easeInQuad"></a-cylinder>';}).join("")+'</a-entity>'+
+ /* قطّور ثلاثي الأبعاد: شكل سائل (قطرة زرقاء) وشكل غاز (بخار أبيض) */
+ '<a-entity id="q" position="-0.6 0.17 0.25">'+
+   '<a-entity id="qLiquid"><a-sphere radius="0.07" color="#0EA5E9"></a-sphere><a-cone position="0 0.09 0" radius-bottom="0.062" radius-top="0.001" height="0.11" color="#0EA5E9"></a-cone>'+
+   '<a-sphere radius="0.012" color="#0C4A6E" position="-0.025 0.01 0.062"></a-sphere><a-sphere radius="0.012" color="#0C4A6E" position="0.025 0.01 0.062"></a-sphere></a-entity>'+
+   '<a-entity id="qVapor" visible="false"><a-sphere radius="0.09" color="#fff" material="opacity:.55;transparent:true"></a-sphere><a-sphere radius="0.06" position="0.07 0.03 0" color="#fff" material="opacity:.45;transparent:true"></a-sphere></a-entity>'+
+ '</a-entity>'+
+ hot("h0",0,-0.55,0.42,0.35,"١ التبخّر")+
+ hot("h1",1,0.25,1.32,-0.2,"٢ التكثّف")+
+ hot("h2",2,0.62,0.85,-0.05,"٣ الهطول")+
+ hot("h3",3,0.3,0.32,0.32,"٤ السيلان")+
+ '</a-entity>';
+
+function build(){
+  var sc=document.createElement("a-scene");
+  sc.setAttribute("vr-mode-ui","enabled:false");
+  sc.setAttribute("cursor","rayOrigin: mouse");
+  sc.setAttribute("raycaster","objects: .hot");
+  sc.setAttribute("renderer","logarithmicDepthBuffer:true;colorManagement:true;antialias:true");
+  var light='<a-entity light="type:ambient;intensity:0.75"></a-entity><a-entity light="type:directional;intensity:0.6" position="-1 3 2"></a-entity>';
+  if(mode==="ar"){
+    sc.setAttribute("embedded","");
+    sc.setAttribute("arjs","sourceType: webcam; debugUIEnabled: false; detectionMode: mono; patternRatio: 0.5; cameraParametersUrl: ../assets/lib/camera_para.dat");
+    sc.innerHTML=light+'<a-marker id="mk" type="pattern" url="../assets/lib/qattour.patt" emitevents="true" smooth="true" smoothCount="5"><a-entity id="orient" rotation="-90 0 0" position="0 0 0.5">'+DIORAMA+'</a-entity></a-marker><a-entity camera></a-entity>';
+  } else {
+    sc.innerHTML=light+'<a-sky color="#E0F2FE"></a-sky><a-entity position="0 0.3 -2.6" rotation="15 0 0" scale="1.5 1.5 1.5">'+DIORAMA+'</a-entity><a-entity camera look-controls position="0 1.2 0"></a-entity>';
+  }
+  document.body.appendChild(sc);
+  sc.addEventListener("loaded",function(){
+    document.querySelectorAll(".hot").forEach(function(el){ el.addEventListener("click",function(){ openStation(+el.dataset.k); }); });
+    var mk=$("#mk");
+    if(mk){ mk.addEventListener("markerFound",function(){ $("#status").textContent="✅ وجدت علامة قطّور! اضغط دائرة ذهبية"; });
+            mk.addEventListener("markerLost",function(){ $("#status").textContent="🔍 وجّه الكاميرا نحو علامة قطّور"; }); }
+    else $("#status").textContent="🖥️ اسحب لتنظر، واضغط دائرة ذهبية";
+  });
+  $("#hud").style.display="flex"; if(mode!=="ar") $("#flip").style.display="none"; $("#stations").style.display="flex";
+}
+var flat=false;
+$("#flip").onclick=function(){ var o=$("#orient"); if(!o) return; flat=!flat;
+  o.setAttribute("rotation",flat?"0 0 0":"-90 0 0"); o.setAttribute("position",flat?"0 0 0":"0 0 0.5");
+  this.textContent=flat?"🔄 العلامة على شاشة":"🔄 العلامة على طاولة"; };
+$("#startAR").onclick=function(){ mode="ar"; $("#intro").style.display="none";
+  /* نحمّل مكتبة AR.js عند استعمال الكاميرا فقط */
+  var js=document.createElement("script"); js.src="../assets/lib/aframe-ar.js"; js.onload=build; document.head.appendChild(js); };
+$("#start3D").onclick=function(){ mode="3d"; $("#intro").style.display="none"; build(); };
+
+/* ---------- تحريك قطّور في كل محطة ---------- */
+function setQ(pos,state){ var q=$("#q"); q.removeAttribute("animation"); q.setAttribute("position",pos); $("#qLiquid").setAttribute("visible",state!=="gas"); $("#qVapor").setAttribute("visible",state==="gas"); }
+function moveQ(to,dur){ $("#q").setAttribute("animation","property:position;to:"+to+";dur:"+dur+";easing:easeInOutSine"); }
+function play(k){
+  $("#vap").setAttribute("visible",false); $("#rain").setAttribute("visible",false); $("#cloud").setAttribute("scale","1 1 1");
+  if(k===0){ setQ("-0.6 0.17 0.25","liquid"); setTimeout(function(){ setQ("-0.6 0.17 0.25","gas"); $("#vap").setAttribute("visible",true); moveQ("0.05 0.95 -0.15",3200); },900); }
+  if(k===1){ setQ("0.05 0.85 -0.1","gas"); moveQ("0.25 1.02 -0.2",1800); setTimeout(function(){ $("#q").setAttribute("scale","0.6 0.6 0.6"); setQ("0.25 1.02 -0.05","liquid"); $("#cloud").setAttribute("animation","property:scale;to:1.35 1.25 1.3;dur:1500"); },1900); setTimeout(function(){ $("#q").setAttribute("scale","1 1 1"); $("#cloud").removeAttribute("animation"); },4200); }
+  if(k===2){ setQ("0.6 0.95 -0.2","liquid"); $("#rain").setAttribute("visible",true); setTimeout(function(){ moveQ("0.72 0.55 -0.15",1500); },700); }
+  if(k===3){ setQ("0.75 0.17 0.03","liquid"); setTimeout(function(){ moveQ("-0.35 0.15 0.26",3000); },600); }
+}
+
+/* ---------- لوحة توقّع – لاحظ – فسّر ---------- */
+function poe(step){ return '<div class="poe"><span class="'+(step>0?"done":"on")+'">🔮 توقّع</span><span class="'+(step>1?"done":(step===1?"on":""))+'">▶️ لاحظ</span><span class="'+(step===2?"on":"")+'">💡 فسّر</span></div>'; }
+function openStation(k){
+  var s=S[k], p=$("#panel");
+  var h='<h2 style="margin:0;color:var(--ink)">'+s.icon+' المحطة '+(k+1)+': '+s.n+'</h2>'+poe(0)+'<p id="pp" style="font-weight:700">🔮 '+s.p+'</p><button class="btn say" data-say="#pp">🔊</button><div class="opts">';
+  s.o.forEach(function(o,i){ h+='<button class="opt" data-i="'+i+'"><b>'+["أ","ب","ج"][i]+'</b><span>'+o+'</span></button>'; });
+  h+='</div><p class="row"><button class="btn ghost" id="cls">إغلاق ✕</button></p>';
+  p.innerHTML=h; p.classList.add("show"); p.scrollTop=0;
+  $("#cls").onclick=function(){ p.classList.remove("show"); };
+  p.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){ pred[k]=+b.dataset.i; observe(k); }; });
+  Q.say(s.p);
+}
+function observe(k){
+  var s=S[k], p=$("#panel");
+  p.innerHTML='<h2 style="margin:0;color:var(--ink)">'+s.icon+' المحطة '+(k+1)+': '+s.n+'</h2>'+poe(1)+'<p id="lk" style="font-weight:700">👀 '+s.look+'</p><p class="row"><button class="btn sky" id="replay">▶️ شغّل / أعِد التشغيل</button><button class="btn gold" id="explain">💡 فسّر ما لاحظت</button></p>';
+  play(k); Q.say(s.look);
+  $("#replay").onclick=function(){ play(k); };
+  $("#explain").onclick=function(){ explain(k); };
+}
+function explain(k){
+  var s=S[k], p=$("#panel"), right=[0,0,1,2][k], ok=pred[k]===right;
+  p.innerHTML='<h2 style="margin:0;color:var(--ink)">'+s.icon+' المحطة '+(k+1)+': '+s.n+'</h2>'+poe(2)+
+   '<div class="fb show '+(ok?"ok":"hint")+'">'+(ok?"✅ توقّعك تحقّق! أنت تفكّر مثل العلماء.":"🤔 توقّعك كان مختلفًا عمّا لاحظت، والعلماء يغيّرون أفكارهم حين يلاحظون. هذا ما حدث فعلًا:")+'</div>'+
+   '<div class="xcard" id="xc"><p><b>🏷️ اسم المرحلة:</b> '+s.n+'</p><p><b>❓ السبب:</b> '+s.cause+'</p><p><b>🔄 التغيّر في حالة الماء:</b> '+s.change+'</p><p><b>📍 أين تحدث؟</b> '+s.where+'</p></div>'+
+   '<p class="row"><button class="btn say" data-say="#xc">🔊 استمع</button><button class="btn" id="ok">✔ فهمت، أكمل الرحلة</button></p>';
+  Q.say(s.n+". السبب: "+s.cause+" التغيّر: "+s.change.replace(/<[^>]+>/g,""));
+  $("#ok").onclick=function(){
+    done[k]=true; var n=done.filter(Boolean).length; $("#prog").textContent="المحطات: "+n+" / 4";
+    var h=$("#h"+k); if(h){ h.setAttribute("material","color:#22C55E;emissive:#22C55E;emissiveIntensity:.5"); h.removeAttribute("animation"); }
+    document.querySelector('#stations [data-s="'+k+'"]').className="btn";
+    if(n===4) finish(); else p.classList.remove("show");
+  };
+}
+document.querySelectorAll("#stations button").forEach(function(b){ b.onclick=function(){ openStation(+b.dataset.s); }; });
+
+function finish(){
+  var p=$("#panel");
+  p.innerHTML='<h2 style="margin:0;color:var(--ink)">🏁 أكملت رحلة قطّور!</h2><p>قبل التقييم، افتح بطاقات المقارنة لتتأكّد أنك تميّز بين المراحل المتشابهة:</p>'+
+   '<details><summary>☀️ التبخّر  مقابل  ☁️ التكثّف</summary><p>التبخّر: <b>الحرارة</b> تحوّل الماء من <b>سائل إلى غاز</b>. التكثّف: <b>البرودة</b> تحوّل البخار من <b>غاز إلى سائل</b>. إنهما عكس بعضهما!</p></details>'+
+   '<details><summary>🌧️ الهطول  مقابل  ⛰️ السيلان</summary><p>في المرحلتين يتحرّك الماء إلى الأسفل، لكن: الهطول <b>سقوط من الغيوم</b> لأن القطرات ثقلت، أمّا السيلان فهو <b>جريان على سطح الأرض</b> بسبب الانحدار نحو المكان المنخفض.</p></details>'+
+   '<p class="row"><a class="btn gold" href="../goal-quiz/">🏆 تحدّي قطّور الكبير (التقييم)</a><button class="btn ghost" id="cls2">متابعة الاستكشاف</button></p>';
+  p.classList.add("show");
+  $("#cls2").onclick=function(){ p.classList.remove("show"); };
+  Q.award({id:"goal-act",name:"شارة رحّالة دورة الماء",icon:"🌍",color:"#B45309",text:"زرت المحطات الأربع في دورة الماء!",actions:'<a class="btn gold" href="../goal-quiz/">إلى التحدّي 🏆</a>'});
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جولة قطّور الافتراضية | مسار الغيمة</title>
+<link rel="stylesheet" href="../assets/css/qattour.css">
+<script src="../assets/lib/aframe.min.js"></script>
+<script src="../assets/js/qattour-aframe.js"></script>
+<style>
+ body{background:#0C4A6E}
+ #hud{position:fixed;top:8px;right:8px;left:8px;z-index:10;display:flex;gap:8px;justify-content:space-between;align-items:center;pointer-events:none}
+ #hud>*{pointer-events:auto}
+ .pill{background:rgba(255,255,255,.95);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--ink);box-shadow:var(--shadow)}
+ #panel{position:fixed;bottom:0;right:0;left:0;z-index:20;max-height:62vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:14px 18px 18px;box-shadow:0 -6px 20px rgba(0,0,0,.25);display:none}
+ #panel.show{display:block}
+ #intro{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(180deg,var(--mist),var(--snow))}
+ a-scene{position:fixed;inset:0}
+</style>
+</head>
+<body>
+<div id="intro"><div class="wrap">
+  <header class="top"><img src="../assets/img/qattour.svg" alt="قطّور"><h1>☁️ جولة قطّور الافتراضية<small>مسار الغيمة (المسار الثاني): جولة بالواقع الافتراضي (VR) على شاطئ البحرين</small></h1></header>
+  <div class="guide"><img src="../assets/img/qattour.svg" alt=""><p id="hi">مرحبًا أيها المستكشف! أنا قطّور، أعيش في مياه الخليج العربي حول البحرين. خبّأتُ لك <b>أربعة أدلّة</b> على الشاطئ. ابحث عن الدوائر الذهبية المضيئة حولك (أمامك وخلفك وعن يمينك ويسارك)، واضغط عليها، ثم أجب عن سؤال كل دليل لتجمع <b>٤ قطرات معرفة</b> 💧.</p></div>
+  <p><button class="btn say" data-say="#hi">🔊 استمع</button></p>
+  <div class="card p2">
+    <h2>🗺️ دليل المستكشف المصوّر (كيف أتحكّم؟)</h2>
+    <div class="keycard">
+      <div><span>👆</span>اسحب بإصبعك أو بالفأرة لتنظر حولك</div>
+      <div><span>📱</span>أو حرّك الهاتف بيدك فتتحرك الصورة معك</div>
+      <div><span>🟡</span>اضغط الدائرة الذهبية لتفتح الدليل</div>
+      <div><span>🥽</span>زر النظارة أسفل الشاشة لوضع الواقع الافتراضي (نظارة كرتونية)</div>
+    </div>
+  </div>
+  <div class="card p2">
+    <h2>🎯 مهمتي</h2>
+    <ol class="steps"><li>أجد الأدلّة الأربعة وأفتحها.</li><li>ألاحظ ما يحدث، وأقرأ أو أستمع إلى شرح قطّور.</li><li>أجيب عن سؤال كل دليل لأحصل على قطرة معرفة.</li><li>عند جمع ٤ قطرات أكتب في دفتري خلاصة ما تعلّمت، ثم أنتقل إلى تقييم المسار.</li></ol>
+  </div>
+  <p><button class="btn sky" id="go">ابدأ الجولة 🚀</button></p>
+</div></div>
+
+<div id="hud"><span class="pill" id="drops">💧 قطرات المعرفة: 0 / 4</span><a class="pill" href="#" id="help" style="text-decoration:none">❔ المساعدة</a></div>
+<div id="panel" aria-live="polite"></div>
+
+<a-scene renderer="colorManagement:true;antialias:true" vr-mode-ui="enabled:true" loading-screen="dotsColor:#0284C7;backgroundColor:#E0F2FE" cursor="rayOrigin: mouse" raycaster="objects: .hot">
+  <a-sky color="#7DD3FC"></a-sky>
+  <a-entity light="type:hemisphere;color:#fff;groundColor:#C7B08B;intensity:0.9"></a-entity>
+  <a-entity light="type:directional;intensity:0.7" position="-3 6 -4"></a-entity>
+  <!-- الشمس -->
+  <a-sphere position="-6 9 -14" radius="1.6" color="#FDE047" material="shader:flat"></a-sphere>
+  <a-ring position="-6 9 -13.9" radius-inner="1.8" radius-outer="2.4" color="#FDE68A" material="shader:flat;opacity:.6;transparent:true" animation="property:scale;to:1.15 1.15 1.15;dir:alternate;loop:true;dur:1500"></a-ring>
+  <!-- البحر والشاطئ -->
+  <a-plane position="0 0 -40" rotation="-90 0 0" width="200" height="70" color="#0284C7"></a-plane>
+  <a-plane position="0 0.01 15" rotation="-90 0 0" width="200" height="40" color="#F5DEB3"></a-plane>
+  <a-plane position="0 0.02 -5.5" rotation="-90 0 0" width="200" height="1.2" color="#E0F2FE" material="opacity:.7;transparent:true" animation="property:position;to:0 0.02 -4.8;dir:alternate;loop:true;dur:2200"></a-plane>
+  <!-- بخار يتصاعد من البحر (لا نراه في الحقيقة، رسمناه لنتخيّله) -->
+  <a-entity id="vapor" position="-2 0.2 -10">
+    <a-sphere radius="0.25" color="#fff" material="opacity:.5;transparent:true" animation="property:position;from:0 0 0;to:0 6 0;loop:true;dur:5000;easing:linear"></a-sphere>
+    <a-sphere radius="0.2" color="#fff" position="1.2 0 0" material="opacity:.5;transparent:true" animation="property:position;from:1.2 0 0;to:1.2 6 0;loop:true;dur:6000;delay:1200;easing:linear"></a-sphere>
+    <a-sphere radius="0.22" color="#fff" position="-1 0 0" material="opacity:.5;transparent:true" animation="property:position;from:-1 0 0;to:-1 6 0;loop:true;dur:5500;delay:2500;easing:linear"></a-sphere>
+  </a-entity>
+  <!-- غيوم -->
+  <a-entity position="3 8 -16"><a-sphere radius="1.4" color="#fff"></a-sphere><a-sphere radius="1.1" position="1.5 -.2 0" color="#fff"></a-sphere><a-sphere radius="1" position="-1.5 -.3 0" color="#fff"></a-sphere></a-entity>
+  <!-- تلّة جبل الدخان على اليمين، ومجرى ماء ينحدر منها -->
+  <a-cone position="14 0 2" radius-bottom="7" radius-top="0.6" height="6" color="#B08D57"></a-cone>
+  <a-entity position="14 6.6 2"><a-sphere radius="1.3" color="#94A3B8"></a-sphere><a-sphere radius="1" position="1.2 0 0" color="#94A3B8"></a-sphere></a-entity>
+  <a-cylinder position="14 6.2 2" radius="1.6" height="0.1" color="#60A5FA" material="opacity:.35;transparent:true" animation="property:position;from:14 6.2 2;to:14 2 2;loop:true;dur:1200"></a-cylinder>
+  <a-box position="10.5 0.05 -1.5" rotation="0 35 0" width="7" height="0.08" depth="0.7" color="#38BDF8"></a-box>
+  <a-plane position="7.5 0.06 -4.2" rotation="-90 0 0" width="2.5" height="2" color="#0EA5E9"></a-plane>
+  <!-- حبل الغسيل: منشفة في الشمس ومنشفة في الظل (خلفك) -->
+  <a-cylinder position="-2.5 1 6" radius="0.05" height="2" color="#78350F"></a-cylinder>
+  <a-cylinder position="2.5 1 6" radius="0.05" height="2" color="#78350F"></a-cylinder>
+  <a-cylinder position="0 1.95 6" rotation="0 0 90" radius="0.015" height="5" color="#334155"></a-cylinder>
+  <a-plane position="-1.3 1.5 6" width="1.2" height="0.9" color="#F472B6" side="double"></a-plane>
+  <a-plane position="1.3 1.5 6" width="1.2" height="0.9" color="#F472B6" side="double"></a-plane>
+  <a-entity position="2.5 0 6.8"><a-cylinder radius="0.08" height="3.2" position="0 1.6 0" color="#92400E"></a-cylinder><a-cone radius-bottom="1.8" radius-top="0" height="1" position="0 3.3 0" color="#15803D"></a-cone></a-entity>
+  <a-plane position="1.6 0.03 6.3" rotation="-90 0 0" width="2.8" height="2" color="#475569" material="opacity:.35;transparent:true"></a-plane>
+  <!-- طاولة عليها كوب بارد (على اليسار) -->
+  <a-box position="-6 0.5 -1" width="1.4" height="1" depth="1" color="#A16207"></a-box>
+  <a-cylinder position="-6 1.25 -1" radius="0.18" height="0.5" color="#BAE6FD" material="opacity:.8;transparent:true"></a-cylinder>
+  <a-box position="-6 1.12 -1" width="0.1" height="0.1" depth="0.1" color="#fff"></a-box>
+
+  <!-- الأدلة (Hotspots) -->
+  <a-entity id="h1" class="hot" data-k="0" position="-1.5 1.8 -6" geometry="primitive:sphere;radius:0.35" material="color:#F59E0B;emissive:#F59E0B;emissiveIntensity:.6" animation="property:scale;to:1.25 1.25 1.25;dir:alternate;loop:true;dur:700"><a-entity position="0 0.75 0" face-camera ar-label="text:الدليل ١ - البحر والشمس;width:1.5;px:420;size:58"></a-entity></a-entity>
+  <a-entity id="h2" class="hot" data-k="1" position="0 1.9 4.6" geometry="primitive:sphere;radius:0.35" material="color:#F59E0B;emissive:#F59E0B;emissiveIntensity:.6" animation="property:scale;to:1.25 1.25 1.25;dir:alternate;loop:true;dur:700"><a-entity position="0 0.75 0" face-camera ar-label="text:الدليل ٢ - المنشفتان;width:1.5;px:420;size:58"></a-entity></a-entity>
+  <a-entity id="h3" class="hot" data-k="2" position="-5 1.9 -1" geometry="primitive:sphere;radius:0.3" material="color:#F59E0B;emissive:#F59E0B;emissiveIntensity:.6" animation="property:scale;to:1.25 1.25 1.25;dir:alternate;loop:true;dur:700"><a-entity position="0 0.7 0" face-camera ar-label="text:الدليل ٣ - الكوب البارد;width:1.5;px:420;size:58"></a-entity></a-entity>
+  <a-entity id="h4" class="hot" data-k="3" position="9 2.2 -1" geometry="primitive:sphere;radius:0.4" material="color:#F59E0B;emissive:#F59E0B;emissiveIntensity:.6" animation="property:scale;to:1.25 1.25 1.25;dir:alternate;loop:true;dur:700"><a-entity position="0 0.8 0" face-camera ar-label="text:الدليل ٤ - مطر جبل الدخان;width:1.7;px:460;size:58"></a-entity></a-entity>
+  <!-- لوحة معلومات تظهر في وضع النظارة -->
+  <a-entity id="vrinfo" visible="false"></a-entity>
+
+  <a-entity id="cam" camera look-controls="magicWindowTrackingEnabled:true" position="0 1.6 0"></a-entity>
+</a-scene>
+
+<script src="../assets/js/qattour.js"></script>
+<script>
+(function(){
+  var clues=[
+    {t:"الدليل ١: البحر والشمس 🌊☀️",
+     info:"انظر إلى البحر! <b>البحار أكبر مصادر الماء على الأرض</b>، والخليج العربي يحيط بالبحرين. الشمس الحارة <b>تسخّن ماء البحر</b>، فيتحوّل جزءٌ منه إلى <b>بخار ماء</b> يصعد في الهواء. البخار غاز لا نراه، وقد رسمناه دوائر بيضاء لنتخيّله.",
+     q:"من أين يأتي معظم بخار الماء في هواء البحرين؟",o:["من ماء البحر الذي تسخّنه الشمس","من رمال الشاطئ","من الغيوم فقط"],a:0,
+     why:["صحيح! حرارة الشمس تحوّل جزءًا من ماء البحر إلى بخار.","الرمال ليست مصدرًا للماء. ابحث عن أكبر مصدر للماء أمامك.","الغيوم تتكوّن من بخار جاء من مكان آخر أولًا. من أين جاء؟"]},
+    {t:"الدليل ٢: المنشفتان 👕",
+     info:"على حبل الغسيل منشفتان مبلّلتان: الأولى في <b>الشمس</b>، والثانية في <b>ظل الشجرة</b>. الماء في المنشفتين يتحوّل إلى بخار ويذهب في الهواء، لكن الشمس تجعل ذلك <b>أسرع</b> لأنها تسخّن الماء أكثر.",
+     q:"أيّ المنشفتين تجفّ أولًا؟",o:["منشفة الظل","منشفة الشمس","تجفّان معًا"],a:1,
+     why:["في الظل حرارة أقل، فيبقى الماء مدة أطول.","أحسنت! حرارة الشمس الأكبر تحوّل الماء إلى بخار أسرع.","الحرارة ليست متساوية في المكانين. أين الحرارة أكبر؟"]},
+    {t:"الدليل ٣: الكوب البارد 🥤",
+     info:"على الطاولة كوب ماء فيه ثلج، وعلى سطحه الخارجي قطرات صغيرة. بخار الماء الموجود في الهواء حولنا <b>لمس سطح الكوب البارد فبرد</b> وتحوّل إلى <b>قطرات ماء</b>. هذا يعني أن <b>البرودة تحوّل البخار إلى قطرات</b>.",
+     q:"لماذا ظهرت قطرات الماء على سطح الكوب من الخارج؟",o:["لأن الماء خرج من داخل الكوب","لأن بخار الماء في الهواء برد عند الكوب فصار قطرات","لأن الشمس سخّنت الكوب"],a:1,
+     why:["الكوب مغلق ولا ثقوب فيه. فكّر في الهواء حول الكوب.","ممتاز! البرودة تحوّل بخار الماء إلى قطرات.","لو سخّنت الشمس الكوب لجفّت القطرات، لا لظهرت."]},
+    {t:"الدليل ٤: مطر جبل الدخان ⛰️🌧️",
+     info:"جبل الدخان أعلى مكان في البحرين. عندما تمطر فوقه <b>يجري الماء من المكان المرتفع إلى المكان المنخفض</b>، فيتجمّع في الأماكن المنخفضة ويتّجه نحو البحر، ويتسرّب بعضه في التربة ليصبح <b>مياهًا جوفية</b> مثل مياه <b>عين عذاري</b> القديمة في البحرين.",
+     q:"إلى أين يتّجه ماء المطر بعد سقوطه على التلّة؟",o:["يصعد إلى قمة التلّة","يجري إلى الأماكن المنخفضة ثم نحو البحر","يبقى ثابتًا فوق التلّة"],a:1,
+     why:["الماء لا يصعد إلى الأعلى وحده على الأرض.","رائع! الماء يجري من المرتفع إلى المنخفض.","الماء على المنحدر لا يبقى ثابتًا. راقب المجرى الأزرق."]}
+  ];
+  var got=[false,false,false,false], cur=-1;
+  var $=function(s){return document.querySelector(s)}, panel=$("#panel");
+  $("#go").onclick=function(){ $("#intro").style.display="none"; Q.say("ابحث عن الدوائر الذهبية حولك واضغط عليها."); };
+  $("#help").onclick=function(e){ e.preventDefault(); $("#intro").style.display="block"; };
+  function count(){ var n=got.filter(Boolean).length; $("#drops").textContent="💧 قطرات المعرفة: "+n+" / 4"; return n; }
+  function open(k){
+    cur=k; var c=clues[k];
+    var h='<h2 style="margin:0;color:var(--ink)">'+c.t+'</h2><p id="ci">'+c.info+'</p><p><button class="btn say" data-say="#ci">🔊 استمع</button></p>';
+    if(got[k]) h+='<div class="fb show ok">✅ حصلت على قطرة هذا الدليل.</div>';
+    else { h+='<p style="font-weight:700" id="cq">❓ '+c.q+'</p><div class="opts">';
+      c.o.forEach(function(o,i){ h+='<button class="opt" data-i="'+i+'"><b>'+["أ","ب","ج"][i]+'</b><span>'+o+'</span></button>'; });
+      h+='</div><div class="fb" id="cfb"></div>'; }
+    h+='<p class="row"><button class="btn ghost" id="close">↩️ أكمل البحث</button></p>';
+    panel.innerHTML=h; panel.classList.add("show"); panel.scrollTop=0;
+    $("#close").onclick=function(){ panel.classList.remove("show"); if(count()===4) finish(); };
+    panel.querySelectorAll(".opt").forEach(function(b){ b.onclick=function(){
+      var i=+b.dataset.i, f=$("#cfb");
+      panel.querySelectorAll(".opt").forEach(function(x){x.classList.remove("wrong")});
+      if(i===c.a){ b.classList.add("right"); f.className="fb show ok"; f.innerHTML="✅ "+c.why[i]+" حصلت على قطرة معرفة 💧"; got[k]=true; count();
+        var el=document.getElementById("h"+(k+1)); el.setAttribute("material","color:#22C55E;emissive:#22C55E;emissiveIntensity:.5"); el.removeAttribute("animation");
+        Q.say(c.why[i]); }
+      else { b.classList.add("wrong"); f.className="fb show no"; f.innerHTML="🔁 "+c.why[i]+" جرّب مرة أخرى."; }
+    };});
+    Q.say(c.t.replace(/[^؀-ۿ0-9 :]/g,"")+". "+c.info.replace(/<[^>]+>/g,""));
+  }
+  /* في وضع النظارة: لوحة نصية ثلاثية الأبعاد أمام التلميذ */
+  var vr=$("#vrinfo");
+  function vrShow(k){
+    var c=clues[k], cam=$("#cam").object3D, dir=new THREE.Vector3(); cam.getWorldDirection(dir);
+    var pos=new THREE.Vector3(); cam.getWorldPosition(pos); pos.add(dir.multiplyScalar(-2.2));
+    vr.setAttribute("position",pos.x+" "+pos.y+" "+pos.z); vr.setAttribute("face-camera","");
+    vr.setAttribute("ar-label",{text:c.t+"\n"+c.info.replace(/<[^>]+>/g,"")+"\n(اخرج من وضع النظارة لتجيب عن السؤال)",width:2.2,size:30,bold:false});
+    vr.setAttribute("visible","true"); setTimeout(function(){vr.setAttribute("visible","false")},12000);
+  }
+  document.querySelectorAll(".hot").forEach(function(el){
+    el.addEventListener("click",function(){ var k=+el.dataset.k; if($("a-scene").is("vr-mode")) vrShow(k); else open(k); });
+  });
+  /* مؤشّر النظر (Gaze) في وضع النظارة */
+  var scene=$("a-scene");
+  scene.addEventListener("enter-vr",function(){
+    var cur=document.createElement("a-entity"); cur.id="gaze";
+    cur.setAttribute("cursor","fuse:true;fuseTimeout:1500"); cur.setAttribute("raycaster","objects:.hot");
+    cur.setAttribute("position","0 0 -1"); cur.setAttribute("geometry","primitive:ring;radiusInner:0.015;radiusOuter:0.025");
+    cur.setAttribute("material","color:#F59E0B;shader:flat");
+    $("#cam").appendChild(cur);
+  });
+  scene.addEventListener("exit-vr",function(){ var g=$("#gaze"); if(g) g.parentNode.removeChild(g); });
+  function finish(){
+    panel.innerHTML='<h2 style="margin:0;color:var(--ink)">📒 دفتر المستكشف</h2><p id="sum">جمعت القطرات الأربع! اكتب في دفترك (أو قل بصوتك) جملة عن كل دليل. هذه خلاصتي لأساعدك:</p>'+
+      '<table class="t"><tr><th>الدليل</th><th>ماذا تعلّمت؟</th></tr><tr><td>🌊☀️ البحر والشمس</td><td>البحر أكبر مصادر الماء، والشمس تسخّنه فيتحوّل جزء منه إلى بخار.</td></tr><tr><td>👕 المنشفتان</td><td>الماء يجفّ في الشمس أسرع من الظل لأن الحرارة أكبر.</td></tr><tr><td>🥤 الكوب البارد</td><td>البرودة تحوّل بخار الماء إلى قطرات.</td></tr><tr><td>⛰️ جبل الدخان</td><td>الماء يجري من المرتفع إلى المنخفض نحو البحر، ويصبح بعضه مياهًا جوفية.</td></tr></table>'+
+      '<p class="row"><a class="btn sky" href="../path2-quiz/">✍️ تقييم المسار</a><a class="btn gold" href="../goal-ar/">🌍 نشاط الهدف (الواقع المعزّز)</a></p>';
+    panel.classList.add("show");
+    Q.award({id:"p2",name:"شارة المستكشف الذهبي",icon:"🧭",color:"#0284C7",text:"وجدت الأدلّة الأربعة في جولة قطّور!",actions:'<a class="btn sky" href="../path2-quiz/">تقييم المسار ✍️</a>'});
+  }
+})();
+</script>
+</body>
+</html>

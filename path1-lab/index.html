@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر قطّور السحري | مسار الينبوع</title>
+<link rel="stylesheet" href="../assets/css/qattour.css">
+<style>
+ .levels{display:flex;gap:8px;flex-wrap:wrap}
+ .lv{flex:1;min-width:150px;text-align:center;padding:8px;border-radius:14px;background:#fff;border:2px solid #CBD5E1;font-weight:700}
+ .lv.on{border-color:var(--p1);background:#CCFBF1}
+ .lv.done{border-color:var(--ok);background:var(--okbg)}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+ .itm{border:2px solid #CBD5E1;border-radius:14px;background:#fff;padding:8px;text-align:center;font:inherit;cursor:pointer;min-height:96px}
+ .itm span{display:block;font-size:2.2rem}
+ .itm.sel{border-color:var(--gold);background:#FEF3C7}
+ .itm.placed{opacity:.35;pointer-events:none}
+ .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+ .bin{border:3px dashed var(--p1);border-radius:16px;min-height:120px;padding:8px;text-align:center;background:#F0FDFA;font:inherit;cursor:pointer}
+ .bin h3{margin:0;font-size:1.1rem;color:var(--p1)}
+ .bin .got{font-size:1.6rem}
+ #stage{width:100%;max-width:420px;display:block;margin:0 auto;background:linear-gradient(#E0F2FE,#fff);border-radius:16px}
+ .thermo{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:700}
+ .mission{background:#F0FDFA;border-inline-start:6px solid var(--p1);border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:700}
+ .puddles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .pd{border-radius:16px;padding:10px;text-align:center;min-height:190px;position:relative;overflow:hidden}
+ .pd.sun{background:linear-gradient(#FEF3C7,#FDE68A)}
+ .pd.shade{background:linear-gradient(#CBD5E1,#E2E8F0)}
+ .water{margin:10px auto 0;background:radial-gradient(#7DD3FC,#0284C7);border-radius:50%;transition:all .5s linear}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="../assets/img/qattour.svg" alt="قطّور">
+    <h1>🌱 مختبر قطّور السحري<small>مسار الينبوع (المسار الأول): لعبة محاكاة من ثلاثة مستويات</small></h1>
+  </header>
+
+  <div class="guide"><img src="../assets/img/qattour.svg" alt=""><p id="hello">أهلًا يا صديقي! في مختبري السحري سأتحوّل أمامك من شكل إلى شكل. العب المستويات الثلاثة بالترتيب، واجمع ثلاث نجوم لتحصل على «شارة العالِم الصغير» ⭐</p></div>
+  <p class="row"><button class="btn say" data-say="#hello">🔊 استمع</button> <span class="stars" id="stars">☆☆☆</span></p>
+  <div class="levels"><div class="lv on" id="t1">١. صنّف قطّور</div><div class="lv" id="t2">٢. سخّن وبرّد</div><div class="lv" id="t3">٣. شمس أم ظل؟</div></div>
+
+  <!-- المستوى الأول -->
+  <section class="card p1" id="L1">
+    <h2>المستوى ١: صنّف قطّور 🧺</h2>
+    <p id="l1txt">الماء يأتي في ثلاث حالات: <b>صلب</b> و<b>سائل</b> و<b>غاز</b>. اضغط على بطاقة، ثم اضغط على السلّة المناسبة لها.</p>
+    <button class="btn say" data-say="#l1txt">🔊 استمع</button>
+    <div class="cards" id="items"></div>
+    <div class="bins">
+      <button class="bin" data-s="solid"><h3>🧊 صلب</h3><div class="got"></div></button>
+      <button class="bin" data-s="liquid"><h3>💧 سائل</h3><div class="got"></div></button>
+      <button class="bin" data-s="gas"><h3>♨️ غاز</h3><div class="got"></div></button>
+    </div>
+    <div class="fb" id="fb1" aria-live="polite"></div>
+  </section>
+
+  <!-- المستوى الثاني -->
+  <section class="card p1" id="L2" hidden>
+    <h2>المستوى ٢: سخّن وبرّد قطّور 🔥❄️</h2>
+    <div class="mission" id="mission"></div>
+    <button class="btn say" data-say="#mission">🔊 استمع إلى المهمة</button>
+    <svg id="stage" viewBox="0 0 400 300" aria-label="وعاء فيه قطّور"></svg>
+    <div class="thermo">🌡️ درجة الحرارة: <span id="temp">20</span>°</div>
+    <p class="row" style="justify-content:center">
+      <button class="btn amber" id="heat">🔥 سخّن</button>
+      <button class="btn sky" id="cool">❄️ برّد</button>
+      <button class="btn ghost" id="lid">🫙 ضع غطاءً باردًا</button>
+    </p>
+    <div class="fb" id="fb2" aria-live="polite"></div>
+  </section>
+
+  <!-- المستوى الثالث -->
+  <section class="card p1" id="L3" hidden>
+    <h2>المستوى ٣: شمس أم ظل؟ ☀️🌳</h2>
+    <p id="l3txt">بعد المطر في المنامة تكوّنت بِركتان متساويتان: الأولى في الشمس والثانية في ظل شجرة. توقّع: أيّ البِركتين تجفّ أولًا؟ ثم اضغط «شغّل الوقت» وراقب.</p>
+    <button class="btn say" data-say="#l3txt">🔊 استمع</button>
+    <div class="row" style="margin:8px 0">توقّعي:
+      <button class="btn ghost" data-p="sun">☀️ بِركة الشمس</button>
+      <button class="btn ghost" data-p="shade">🌳 بِركة الظل</button>
+    </div>
+    <div class="puddles">
+      <div class="pd sun"><b>☀️ في الشمس</b><div class="water" id="w1" style="width:140px;height:60px"></div><div class="muted" id="m1">100%</div></div>
+      <div class="pd shade"><b>🌳 في الظل</b><div class="water" id="w2" style="width:140px;height:60px"></div><div class="muted" id="m2">100%</div></div>
+    </div>
+    <p class="row" style="justify-content:center"><button class="btn" id="run" disabled>⏱️ شغّل الوقت</button></p>
+    <div class="fb" id="fb3" aria-live="polite"></div>
+  </section>
+
+  <section class="card goal" id="end" hidden>
+    <h2>🎉 أنهيت مختبر قطّور!</h2>
+    <p>تعلّمت أن الماء يكون صلبًا أو سائلًا أو غازًا، وأن <b>الحرارة</b> تحوّله إلى بخار، و<b>البرودة</b> تعيد البخار قطرات، وأن <b>الشمس</b> تسخّن الماء فيجفّ أسرع في مكانها.</p>
+    <p class="row"><a class="btn" href="../path1-quiz/">✍️ انتقل إلى تقييم المسار</a><a class="btn gold" href="../goal-ar/">🌍 إلى نشاط الهدف (الواقع المعزّز)</a></p>
+  </section>
+  <p class="foot">مشروع «رحلة قطّور» – TCIT419</p>
+</div>
+<script src="../assets/js/qattour.js"></script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)}, stars=0;
+  function star(n){ stars=n; $("#stars").textContent="⭐".repeat(n)+"☆".repeat(3-n); }
+  function fb(id,cls,h){ var f=$(id); f.className="fb show "+cls; f.innerHTML=h; }
+
+  /* ---------- المستوى 1 ---------- */
+  var items=[
+    {i:"🧊",t:"مكعّب ثلج",s:"solid",w:"الثلج ماء متجمّد، شكله ثابت، فهو صلب."},
+    {i:"🥛",t:"ماء في كوب",s:"liquid",w:"ماء الكوب يأخذ شكل الكوب ويُسكب، فهو سائل."},
+    {i:"♨️",t:"بخار من الإبريق",s:"gas",w:"البخار ينتشر في الهواء، فهو غاز."},
+    {i:"🌧️",t:"قطرة مطر",s:"liquid",w:"قطرة المطر ماء يسيل، فهي سائلة."},
+    {i:"🏔️",t:"ثلج على قمة جبل",s:"solid",w:"الثلج المتراكم على الجبل ماء متجمّد صلب."},
+    {i:"🌬️",t:"بخار ماء في هواء الغرفة (لا نراه)",s:"gas",w:"في الهواء بخار ماء لا نراه، وهو غاز."}
+  ], sel=null, placed=0;
+  var h=""; items.forEach(function(x,k){ h+='<button class="itm" data-k="'+k+'"><span>'+x.i+'</span>'+x.t+'</button>'; });
+  $("#items").innerHTML=h;
+  document.querySelectorAll(".itm").forEach(function(b){ b.onclick=function(){ document.querySelectorAll(".itm").forEach(function(x){x.classList.remove("sel")}); b.classList.add("sel"); sel=+b.dataset.k; Q.say(items[sel].t); }; });
+  document.querySelectorAll(".bin").forEach(function(bin){ bin.onclick=function(){
+    if(sel===null){ fb("#fb1","hint","اضغط على بطاقة أولًا 👆"); return; }
+    var it=items[sel];
+    if(it.s===bin.dataset.s){
+      bin.querySelector(".got").textContent+=it.i;
+      document.querySelector('.itm[data-k="'+sel+'"]').classList.add("placed");
+      fb("#fb1","ok","✅ صحيح! "+it.w); placed++; sel=null;
+      if(placed===items.length){ star(1); $("#t1").className="lv done"; $("#t2").classList.add("on");
+        fb("#fb1","ok","🌟 رائع! صنّفت كل البطاقات. ربحت النجمة الأولى. انتقل الآن إلى المستوى الثاني.");
+        setTimeout(function(){ $("#L2").hidden=false; $("#L2").scrollIntoView({behavior:"smooth"}); mission(); },1200); }
+    } else {
+      var hint={solid:"الصلب شكله ثابت لا يتغيّر.",liquid:"السائل يُسكب ويأخذ شكل الإناء.",gas:"الغاز ينتشر في الهواء، وقد لا نراه."}[it.s];
+      fb("#fb1","no","🤔 ليست هذه سلّتها. تلميح: "+hint);
+    }
+  };});
+
+  /* ---------- المستوى 2: محاكاة التسخين والتبريد ---------- */
+  var T=20, lid=false, m=0, svg=$("#stage");
+  var missions=[
+    {t:"المهمة ١: اجعل قطّور ثلجًا صلبًا (برّده حتى أقل من صفر).", ok:function(){return T<0}},
+    {t:"المهمة ٢: أعِد قطّور ماءً سائلًا (سخّنه قليلًا).", ok:function(){return T>0&&T<100}},
+    {t:"المهمة ٣: حوّل قطّور إلى بخار (سخّنه كثيرًا حتى 100°).", ok:function(){return T>=100}},
+    {t:"المهمة ٤: البخار يتصاعد! ضع غطاءً باردًا فوق الوعاء وراقب ماذا يحدث للبخار عند الغطاء.", ok:function(){return lid&&T>=100}}
+  ];
+  function mission(){ $("#mission").textContent=missions[m].t; Q.say(missions[m].t); }
+  function qface(x,y,s,op){ return '<g transform="translate('+x+','+y+') scale('+s+')" opacity="'+op+'"><path d="M0 -40 C 8 -22 30 -4 30 14 A 30 30 0 0 1 -30 14 C -30 -4 -8 -22 0 -40Z" fill="#0EA5E9" stroke="#075985" stroke-width="2"/><circle cx="-9" cy="12" r="4" fill="#0C4A6E"/><circle cx="9" cy="12" r="4" fill="#0C4A6E"/><path d="M-8 24 Q0 31 8 24" stroke="#0C4A6E" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>'; }
+  function draw(){
+    var s='<rect x="110" y="170" width="180" height="90" rx="12" fill="#E2E8F0" stroke="#64748B" stroke-width="4"/>';
+    if(T>=40) s+='<g>'+[0,1,2].map(function(k){return '<text x="'+(150+k*50)+'" y="300" font-size="28">'+(T>=80?"🔥":"🔥")+'</text>'}).join("")+'</g>';
+    if(T<0){ s+='<rect x="160" y="150" width="80" height="80" rx="10" fill="#BAE6FD" stroke="#0369A1" stroke-width="3"/>'+qface(200,185,.9,1)+'<text x="200" y="140" text-anchor="middle" font-size="18" font-family="Cairo">أنا صلب 🧊</text>'; }
+    else if(T<100){ s+='<rect x="114" y="215" width="172" height="41" fill="#7DD3FC" opacity=".8"/>'+qface(200,195,1,1)+'<text x="200" y="140" text-anchor="middle" font-size="18" font-family="Cairo">أنا سائل 💧</text>'; }
+    else { s+='<rect x="114" y="240" width="172" height="16" fill="#7DD3FC" opacity=".8"/>';
+      for(var k=0;k<5;k++){ s+='<circle cx="'+(140+k*30)+'" cy="'+(150-k%2*30)+'" r="16" fill="#fff" opacity=".85"><animate attributeName="cy" values="'+(160-k*6)+';'+(lid?75:20)+';'+(160-k*6)+'" dur="'+(2+k*.3)+'s" repeatCount="indefinite"/></circle>'; }
+      s+=qface(200,110,.8,.55)+'<text x="200" y="40" text-anchor="middle" font-size="18" font-family="Cairo">'+(lid?"":"أنا بخار (غاز) ♨️")+'</text>'; }
+    if(lid){ s+='<rect x="100" y="55" width="200" height="16" rx="6" fill="#CBD5E1" stroke="#0369A1" stroke-width="3"/><text x="200" y="48" text-anchor="middle" font-size="16" font-family="Cairo">غطاء بارد ❄️</text>';
+      if(T>=100) for(var j=0;j<6;j++) s+='<path transform="translate('+(120+j*32)+',78)" d="M0 0 C3 6 7 10 7 14 A7 7 0 0 1 -7 14 C-7 10 -3 6 0 0Z" fill="#0284C7"><animateTransform attributeName="transform" type="translate" values="'+(120+j*32)+',74;'+(120+j*32)+',80;'+(120+j*32)+',74" dur="1.5s" repeatCount="indefinite"/></path>'; }
+    svg.innerHTML=s; $("#temp").textContent=T;
+  }
+  function check(){
+    if(missions[m].ok()){
+      var msgs=["✅ أحسنت! عندما برّدنا الماء كثيرًا <b>تجمّد</b> وصار صلبًا.","✅ صحيح! عندما سخّنّا الثلج <b>ذاب</b> وصار سائلًا.","✅ رائع! عندما سخّنّا الماء كثيرًا تحوّل إلى <b>بخار</b>، وهو غاز يتصاعد إلى الأعلى.","✅ ممتاز! هل رأيت؟ عندما لمس البخارُ الغطاءَ البارد <b>برد وعاد قطرات ماء</b>. البرودة تحوّل البخار إلى قطرات."];
+      fb("#fb2","ok",msgs[m]); Q.say(msgs[m].replace(/<[^>]+>/g,""));
+      m++;
+      if(m<missions.length) setTimeout(mission,1600);
+      else { star(2); $("#t2").className="lv done"; $("#t3").classList.add("on"); setTimeout(function(){ $("#L3").hidden=false; $("#L3").scrollIntoView({behavior:"smooth"}); },1800); }
+    }
+  }
+  $("#heat").onclick=function(){ T=Math.min(110,T+(T<0?15:30)); if(T>100)T=100; draw(); check(); };
+  $("#cool").onclick=function(){ T=Math.max(-10,T-(T>20?30:15)); lid=false; draw(); check(); };
+  $("#lid").onclick=function(){ if(m<3){ fb("#fb2","hint","💡 أكمل المهام بالترتيب أولًا، سنحتاج الغطاء في المهمة الرابعة."); return; } lid=true; draw(); check(); };
+  draw();
+
+  /* ---------- المستوى 3 ---------- */
+  var guess=null;
+  document.querySelectorAll("[data-p]").forEach(function(b){ b.onclick=function(){ guess=b.dataset.p; document.querySelectorAll("[data-p]").forEach(function(x){x.className="btn ghost"}); b.className="btn"; $("#run").disabled=false; }; });
+  $("#run").onclick=function(){
+    $("#run").disabled=true; var a=100,b=100;
+    var iv=setInterval(function(){ a=Math.max(0,a-10); b=Math.max(0,b-4);
+      $("#w1").style.width=(140*a/100)+"px"; $("#w1").style.height=(60*a/100)+"px"; $("#m1").textContent=a+"%";
+      $("#w2").style.width=(140*b/100)+"px"; $("#w2").style.height=(60*b/100)+"px"; $("#m2").textContent=b+"%";
+      if(a===0){ clearInterval(iv);
+        var t=(guess==="sun"?"✅ توقّعك صحيح! ":"🤔 توقّعك لم يتحقّق، ولا بأس، فالعلماء يتعلّمون من التجربة. ")+"جفّت بِركة الشمس أولًا، لأن <b>الشمس تسخّن الماء</b> فيتحوّل إلى بخار أسرع. أمّا الظل فحرارته أقل فيبقى الماء مدة أطول.";
+        fb("#fb3",guess==="sun"?"ok":"hint",t); Q.say(t.replace(/<[^>]+>/g,""));
+        star(3); $("#t3").className="lv done";
+        setTimeout(function(){ $("#end").hidden=false; Q.award({id:"p1",name:"شارة العالِم الصغير",icon:"🔬",color:"#0F766E",text:"جمعت النجوم الثلاث في مختبر قطّور السحري!",actions:'<a class="btn" href="../path1-quiz/">تقييم المسار ✍️</a>'}); },1500);
+      }
+    },500);
+  };
+})();
+</script>
+</body>
+</html>
