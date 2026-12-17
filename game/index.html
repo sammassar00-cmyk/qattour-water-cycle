@@ -878,7 +878,13 @@ function certPNG() {
   g.fillText("من حيث سبب كل مرحلة والتغيّر في حالة الماء فيها", 600, 450);
   g.fillStyle = "#f9a825"; g.font = "900 52px Cairo,Tahoma"; g.fillText(`⭐ ${G.stars} من 16`, 600, 550);
   g.fillStyle = "#546e7a"; g.font = "400 28px Cairo,Tahoma"; g.fillText(new Date().toLocaleDateString("ar-BH"), 600, 640); g.fillText("علوم الصف الثالث • درس الطقس • دورة الماء", 600, 700);
-  const a = document.createElement("a"); a.download = "شهادة_سفير_دورة_الماء.png"; a.href = c.toDataURL("image/png"); a.click();
+  const fname = "شهادة_سفير_دورة_الماء.png";
+  c.toBlob(async blob => {
+    let dl = null;
+    try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) { dl = null; }
+    if (dl) { try { await dl.save({ filename: fname, data: blob }); } catch (e) { if (e && e.code !== "declined") subtitle("تعذّر حفظ الشهادة هنا. التقط صورة للشاشة بدلًا من ذلك 📸", 4); } return; }
+    const a = document.createElement("a"); a.download = fname; a.href = URL.createObjectURL(blob); a.click();
+  }, "image/png");
 }
 function showSummary(i) {
   const s = STN[i]; G.cur = null;
